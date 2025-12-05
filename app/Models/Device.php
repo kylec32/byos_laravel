@@ -30,6 +30,7 @@ class Device extends Model
         'sleep_mode_to' => 'datetime:H:i',
         'special_function' => 'string',
         'pause_until' => 'datetime',
+        'show_sleep_screen' => 'boolean',
     ];
 
     public function getBatteryPercentAttribute()

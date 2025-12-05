@@ -61,7 +61,7 @@ Route::get('/display', function (Request $request) {
         $image_path = 'images/sleep.png';
         $filename = 'sleep.png';
         $refreshTimeOverride = (int) now()->diffInSeconds($device->pause_until);
-    } elseif ($device->isSleepModeActive()) {
+    } elseif ($device->isSleepModeActive() && $device->show_sleep_screen) {
         $image_path = 'images/sleep.png';
         $filename = 'sleep.png';
         $refreshTimeOverride = $device->getSleepModeEndsInSeconds() ?? $device->default_refresh_interval;
@@ -354,6 +354,7 @@ Route::get('/display/status', function (Request $request) {
             'sleep_mode_enabled',
             'sleep_mode_from',
             'sleep_mode_to',
+            'show_sleep_screen',
             'special_function',
             'pause_until',
             'updated_at',
@@ -371,13 +372,14 @@ Route::post('/display/status', function (Request $request) {
         'sleep_mode_enabled' => 'boolean',
         'sleep_mode_from' => 'nullable|date_format:H:i',
         'sleep_mode_to' => 'nullable|date_format:H:i',
+        'show_sleep_screen' => 'boolean',
         'pause_until' => 'nullable|date|after:now',
     ]);
 
     $deviceId = $request['device_id'];
     abort_unless($request->user()->devices->contains($deviceId), 403);
 
-    $fieldsToUpdate = $request->only(['name', 'default_refresh_interval', 'sleep_mode_enabled', 'sleep_mode_from', 'sleep_mode_to', 'pause_until']);
+    $fieldsToUpdate = $request->only(['name', 'default_refresh_interval', 'sleep_mode_enabled', 'sleep_mode_from', 'sleep_mode_to', 'show_sleep_screen', 'pause_until']);
     Device::find($deviceId)->update($fieldsToUpdate);
 
     return response()->json(
@@ -396,6 +398,7 @@ Route::post('/display/status', function (Request $request) {
             'sleep_mode_enabled',
             'sleep_mode_from',
             'sleep_mode_to',
+            'show_sleep_screen',
             'special_function',
             'pause_until',
             'updated_at',

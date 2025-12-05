@@ -906,3 +906,80 @@ test('screens endpoint returns 404 for invalid device credentials', function () 
             'message' => 'MAC Address not registered or invalid access token',
         ]);
 });
+
+test('device in sleep mode with show_sleep_screen disabled returns normal image', function () {
+    $device = Device::factory()->create([
+        'mac_address' => '00:11:22:33:44:55',
+        'api_key' => 'test-api-key',
+        'sleep_mode_enabled' => true,
+        'sleep_mode_from' => '19:00',
+        'sleep_mode_to' => '23:00',
+        'show_sleep_screen' => false,
+        'current_screen_image' => 'test-image',
+    ]);
+
+    // Freeze time to 20:00 (within sleep window)
+    Carbon\Carbon::setTestNow(Carbon\Carbon::parse('2000-01-01 20:00:00'));
+
+    $response = $this->withHeaders([
+        'id' => $device->mac_address,
+        'access-token' => $device->api_key,
+        'rssi' => -70,
+        'battery_voltage' => 3.8,
+        'fw-version' => '1.0.0',
+    ])->get('/api/display');
+
+    $response->assertOk()
+        ->assertJson([
+            'filename' => 'test-image.bmp',
+        ]);
+
+    Carbon\Carbon::setTestNow(); // Clear test time
+});
+
+test('device in sleep mode with show_sleep_screen enabled returns sleep image', function () {
+    $device = Device::factory()->create([
+        'mac_address' => '00:11:22:33:44:55',
+        'api_key' => 'test-api-key',
+        'sleep_mode_enabled' => true,
+        'sleep_mode_from' => '19:00',
+        'sleep_mode_to' => '23:00',
+        'show_sleep_screen' => true,
+        'current_screen_image' => 'test-image',
+    ]);
+
+    // Freeze time to 20:00 (within sleep window)
+    Carbon\Carbon::setTestNow(Carbon\Carbon::parse('2000-01-01 20:00:00'));
+
+    $response = $this->withHeaders([
+        'id' => $device->mac_address,
+        'access-token' => $device->api_key,
+        'rssi' => -70,
+        'battery_voltage' => 3.8,
+        'fw-version' => '1.0.0',
+    ])->get('/api/display');
+
+    $response->assertOk()
+        ->assertJson([
+            'filename' => 'sleep.png',
+        ]);
+
+    Carbon\Carbon::setTestNow(); // Clear test time
+});
+
+test('device status endpoint returns show_sleep_screen field', function () {
+    $user = User::factory()->create();
+    $device = Device::factory()->create([
+        'user_id' => $user->id,
+        'show_sleep_screen' => false,
+    ]);
+
+    Sanctum::actingAs($user);
+
+    $response = $this->getJson('/api/display/status?device_id='.$device->id);
+
+    $response->assertOk()
+        ->assertJson([
+            'show_sleep_screen' => false,
+        ]);
+});

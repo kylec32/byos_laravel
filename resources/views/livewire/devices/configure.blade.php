@@ -26,6 +26,7 @@ new class extends Component {
     public $sleep_mode_enabled = false;
     public $sleep_mode_from;
     public $sleep_mode_to;
+    public $show_sleep_screen = true;
     public $special_function;
 
     // Playlist properties
@@ -73,6 +74,7 @@ new class extends Component {
         $this->sleep_mode_enabled = $device->sleep_mode_enabled ?? false;
         $this->sleep_mode_from = optional($device->sleep_mode_from)->format('H:i');
         $this->sleep_mode_to = optional($device->sleep_mode_to)->format('H:i');
+        $this->show_sleep_screen = $device->show_sleep_screen ?? true;
         $this->special_function = $device->special_function;
 
         return view('livewire.devices.configure', [
@@ -123,6 +125,7 @@ new class extends Component {
             'sleep_mode_enabled' => 'boolean',
             'sleep_mode_from' => 'nullable|date_format:H:i',
             'sleep_mode_to' => 'nullable|date_format:H:i',
+            'show_sleep_screen' => 'boolean',
             'special_function' => 'nullable|string',
         ]);
 
@@ -142,6 +145,7 @@ new class extends Component {
             'sleep_mode_enabled' => $this->sleep_mode_enabled,
             'sleep_mode_from' => $this->sleep_mode_from,
             'sleep_mode_to' => $this->sleep_mode_to,
+            'show_sleep_screen' => $this->show_sleep_screen,
             'special_function' => $this->special_function,
         ]);
 
@@ -437,6 +441,13 @@ new class extends Component {
                             <div class="flex gap-4 mb-4">
                                 <flux:input type="time" label="From" wire:model="sleep_mode_from"/>
                                 <flux:input type="time" label="To" wire:model="sleep_mode_to" />
+                            </div>
+                            <div class="flex items-center gap-4 mb-4">
+                                <flux:switch wire:model="show_sleep_screen"/>
+                                <div>
+                                    <div class="font-semibold">Show Sleep Screen</div>
+                                    <div class="text-zinc-500 text-sm">Display sleep screen during sleep mode. When disabled, the last screen will remain visible.</div>
+                                </div>
                             </div>
                         @endif
 
